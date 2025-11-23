@@ -1,0 +1,39 @@
+<%- include("templates/header", {titulo:"CLIENTES 🐺💚"}) %>
+<br>
+<a href="/nuevoCliente" class="btn btn-primary mb-3">+ Agregar Cliente</a>
+
+<table class="table table-striped">
+	<thead>
+		<tr>
+			<th>NOMBRE</th>
+			<th>TELÉFONO</th>
+			<th>CORREO</th>
+			<th>DOMICILIO</th>
+			<th>ACCIONES</th>
+		</tr>
+	</thead>
+	<tbody>
+		<% if(clientesMongo.length === 0) { %>
+			<tr>
+				<td colspan="5" style="text-align: center;">
+					NO HAY CLIENTES REGISTRADOS
+				</td>
+			</tr>
+		<% } else { %>
+			<% clientesMongo.forEach(cliente => { %>
+				<tr>
+					<td><%= cliente.nombre %></td>
+					<td><%= cliente.telefono %></td>
+					<td><%= cliente.correo || 'N/A' %></td>
+					<td><%= cliente.domicilio || 'N/A' %></td>
+					<td>
+						<a href="/editarCliente/<%= cliente._id %>" class="btn btn-warning ">Editar</a>
+						<a href="/borrarCliente/<%= cliente._id %>" class="btn btn-danger " onclick="return confirm('¿Eliminar cliente?')">Borrar</a>
+					</td>
+				</tr>
+			<% }) %>
+		<% } %>
+	</tbody>
+</table>
+
+<%- include("templates/footer") %>

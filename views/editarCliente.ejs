@@ -1,0 +1,30 @@
+<%- include("templates/header", {titulo:"EDITAR CLIENTE 🐺💚"}) %>
+
+<form action="/editarCliente" method="POST">
+  <input type="hidden" name="id" value="<%= clienteMongo._id %>">
+  
+  <div class="mb-3">
+    <label for="nombre" class="form-label">Nombre</label>
+    <input type="text" class="form-control" id="nombre" name="nombre" value="<%= clienteMongo.nombre %>" required>
+  </div>
+  
+  <div class="mb-3">
+    <label for="telefono" class="form-label">Teléfono</label>
+    <input type="text" class="form-control" id="telefono" name="telefono" value="<%= clienteMongo.telefono %>" required>
+  </div>
+  
+  <div class="mb-3">
+    <label for="correo" class="form-label">Correo</label>
+    <input type="email" class="form-control" id="correo" name="correo" value="<%= clienteMongo.correo %>">
+  </div>
+  
+  <div class="mb-3">
+    <label for="domicilio" class="form-label">Domicilio</label>
+    <input type="text" class="form-control" id="domicilio" name="domicilio" value="<%= clienteMongo.domicilio %>">
+  </div>
+  
+  <button type="submit" class="btn btn-success">Guardar Cambios</button>
+  <a href="/clientes" class="btn btn-secondary">Cancelar</a>
+</form>
+
+<%- include("templates/footer") %>

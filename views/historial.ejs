@@ -1,0 +1,67 @@
+<%- include("templates/header", {titulo:"HISTORIAL DE VENTAS 🐺💚"}) %>
+
+<div class="mb-4 d-flex justify-content-between align-items-center">
+    <h3>Total de Ganancias: <span class="text-success">$<%= gananciaTotal.toFixed(2) %></span></h3>
+    
+    <% if(ventasMongo.length > 0) { %>
+        <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#confirmModal">
+            <i class="bi bi-trash"></i> Limpiar Historial
+        </button>
+    <% } %>
+</div>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>FECHA</th>
+            <th>CLIENTE</th>
+            <th>LLANTAS VENDIDAS</th>
+            <th>TOTAL</th>
+        </tr>
+    </thead>
+    <tbody>
+        <% if(ventasMongo.length === 0) { %>
+            <tr>
+                <td colspan="4" style="text-align: center;">
+                    NO HAY VENTAS REGISTRADAS
+                </td>
+            </tr>
+        <% } else { %>
+            <% ventasMongo.forEach(venta => { %>
+                <tr>
+                    <td><%= new Date(venta.fecha).toLocaleDateString('es-MX') %></td>
+                    <td><%= venta.nombreCliente %></td>
+                    <td>
+                        <ul style="margin: 0; padding-left: 20px;">
+                            <% venta.items.forEach(item => { %>
+                                <li><%= item.cantidad %>x <%= item.marca %> <%= item.medida %> ($<%= item.precioUnitario %>)</li>
+                            <% }) %>
+                        </ul>
+                    </td>
+                    <td class="text-success"><strong>$<%= venta.total.toFixed(2) %></strong></td>
+                </tr>
+            <% }) %>
+        <% } %>
+    </tbody>
+</table>
+
+<div class="modal fade" id="confirmModal" tabindex="-1" aria-labelledby="confirmModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title" id="confirmModalLabel">Confirmar Limpieza</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-0"><strong>¿Estás seguro de que deseas limpiar todo el historial?</strong></p>
+                <p class="text-danger mt-2 mb-0">Esta acción eliminará todas las ventas registradas.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <a href="/limpiarHistorial" class="btn btn-danger">Sí</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<%- include("templates/footer") %>

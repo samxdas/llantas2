@@ -1,0 +1,124 @@
+<%- include("templates/header", {titulo:"INICIO 🐺💚"}) %>
+<br>
+
+<!-- Solo administradores ven el botón de agregar -->
+<% if (req.session.usuario && req.session.usuario.rol === 'admin') { %>
+    <a href="/nuevaLlanta" class="btn btn-primary mb-3">+ Agregar Llanta</a>
+<% } %>
+
+<!-- Filtros -->
+<div class="card mb-3">
+    <div class="card-body">
+        <h5 class="card-title">Filtros de Búsqueda</h5>
+        <form action="/filtrar" method="POST">
+            <div class="row">
+                <div class="col-md-5">
+                    <label for="filtroMarca" class="form-label">Filtrar por Marca</label>
+                    <select class="form-select" id="filtroMarca" name="marca">
+                        <option value="">Todas las marcas</option>
+                        <% 
+                        const llantasParaFiltros = typeof todasLasLlantas !== 'undefined' ? todasLasLlantas : llantasMongo;
+                        const marcasUnicas = [...new Set(llantasParaFiltros.map(l => l.marca))].sort();
+                        marcasUnicas.forEach(marca => { %>
+                            <option value="<%= marca %>" <%= filtros && filtros.marca === marca ? 'selected' : '' %>><%= marca %></option>
+                        <% }) %>
+                    </select>
+                </div>
+                
+                <div class="col-md-5">
+                    <label for="filtroMedida" class="form-label">Filtrar por Medida</label>
+                    <select class="form-select" id="filtroMedida" name="medida">
+                        <option value="">Todas las medidas</option>
+                        <% 
+                        const medidasUnicas = [...new Set(llantasParaFiltros.map(l => l.medida))].sort();
+                        medidasUnicas.forEach(medida => { %>
+                            <option value="<%= medida %>" <%= filtros && filtros.medida === medida ? 'selected' : '' %>><%= medida %></option>
+                        <% }) %>
+                    </select>
+                </div>
+                
+                <div class="col-md-2 d-flex align-items-end">
+                    <button type="submit" class="btn btn-success w-100">Aplicar</button>
+                </div>
+            </div>
+            
+            <% if (filtros && (filtros.marca || filtros.medida)) { %>
+                <div class="mt-2">
+                    <a href="/" class="btn btn-sm btn-outline-secondary">Limpiar Filtros</a>
+                </div>
+            <% } %>
+        </form>
+    </div>
+</div>
+
+<!-- Mostrar mensaje de búsqueda si hay término -->
+<% if (termino && termino !== '') { %>
+    <div class="alert alert-primary d-flex justify-content-between align-items-center">
+        <span>
+            <strong>Resultados de búsqueda:</strong> 
+            Se encontraron <strong><%= llantasMongo.length %></strong> resultado(s) para "<strong><%= termino %></strong>"
+        </span>
+        <a href="/" class="btn btn-secondary btn-sm">Limpiar búsqueda</a>
+    </div>
+<% } %>
+
+<!-- Mensaje de filtros aplicados -->
+<% if (filtros && (filtros.marca || filtros.medida)) { %>
+    <div class="alert alert-info">
+        <strong>Filtros activos:</strong>
+        <% if (filtros.marca) { %> Marca: <strong><%= filtros.marca %></strong> <% } %>
+        <% if (filtros.medida) { %> Medida: <strong><%= filtros.medida %></strong> <% } %>
+        - Se encontraron <strong><%= llantasMongo.length %></strong> resultado(s)
+    </div>
+<% } %>
+
+<table class="table table-striped">
+	<thead>
+		<tr>
+			<th>MEDIDA</th>
+			<th>MARCA</th>
+			<th>CANTIDAD</th>
+			<th>PRECIO UNITARIO</th>
+			<th>UBICACIÓN</th>
+			<% if (req.session.usuario && req.session.usuario.rol === 'admin') { %>
+				<th>ACCIONES</th>
+			<% } %>
+		</tr>
+	</thead>
+	<tbody>
+		<% if(llantasMongo.length === 0) { %>
+			<tr>
+				<td colspan="<%= req.session.usuario && req.session.usuario.rol === 'admin' ? '6' : '5' %>" style="text-align: center;">
+					<% if (termino && termino !== '') { %>
+						NO SE ENCONTRARON LLANTAS CON "<%= termino %>"
+					<% } else if (filtros && (filtros.marca || filtros.medida)) { %>
+						NO SE ENCONTRARON LLANTAS CON LOS FILTROS APLICADOS
+					<% } else { %>
+						AQUÍ SE MOSTRARÁN LAS LLANTAS QUE SE TIENEN
+					<% } %>
+				</td>
+			</tr>
+		<% } else { %>
+			<% llantasMongo.forEach(llanta => { %>
+				<tr>
+					<td><%= llanta.medida %></td>
+					<td><%= llanta.marca %></td>
+					<td><%= llanta.cantidad %></td>
+					<td>$<%= llanta.precioUnitario %></td>
+					<td><%= llanta.ubicacion %></td>
+					
+					<!-- Solo administradores ven botones de editar/borrar -->
+					<% if (req.session.usuario && req.session.usuario.rol === 'admin') { %>
+						<td>
+							<a href="/editarLlanta/<%= llanta._id %>" class="btn btn-warning btn-sm">Editar</a>
+							<a href="/borrarLlanta/<%= llanta._id %>" class="btn btn-danger btn-sm"
+								 onclick="return confirm('¿Estás seguro?')">Borrar</a>
+						</td>
+					<% } %>
+				</tr>
+			<% }) %>
+		<% } %>
+	</tbody>
+</table>
+
+<%- include("templates/footer") %>

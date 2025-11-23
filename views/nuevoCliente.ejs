@@ -1,0 +1,28 @@
+<%- include("templates/header", {titulo:"AGREGAR CLIENTE 🐺💚"}) %>
+
+<form action="/nuevoCliente" method="POST">
+  <div class="mb-3">
+    <label for="nombre" class="form-label">Nombre</label>
+    <input type="text" class="form-control" id="nombre" name="nombre" placeholder="Ingresa el nombre" required>
+  </div>
+  
+  <div class="mb-3">
+    <label for="telefono" class="form-label">Teléfono</label>
+    <input type="text" class="form-control" id="telefono" name="telefono" placeholder="Ingresa el teléfono" required>
+  </div>
+  
+  <div class="mb-3">
+    <label for="correo" class="form-label">Correo</label>
+    <input type="email" class="form-control" id="correo" name="correo" placeholder="Ingresa el correo">
+  </div>
+  
+  <div class="mb-3">
+    <label for="domicilio" class="form-label">Domicilio</label>
+    <input type="text" class="form-control" id="domicilio" name="domicilio" placeholder="Ingresa el domicilio">
+  </div>
+  
+  <button type="submit" class="btn btn-primary">Guardar Cliente</button>
+  <a href="/clientes" class="btn btn-secondary">Cancelar</a>
+</form>
+
+<%- include("templates/footer") %>

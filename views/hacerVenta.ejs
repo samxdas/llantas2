@@ -1,0 +1,162 @@
+<%- include("templates/header", {titulo:"HACER VENTA 🐺💚"}) %>
+
+<form action="/registrarVenta" method="POST">
+  <div class="mb-3">
+    <label for="cliente_id" class="form-label">Cliente</label>
+    <select class="form-control" id="cliente_id" name="cliente_id" required>
+      <option value="">Selecciona un cliente</option>
+      <% clientesMongo.forEach(cliente => { %>
+        <option value="<%= cliente._id %>"><%= cliente.nombre %></option>
+      <% }) %>
+    </select>
+  </div>
+
+  <h4>Llantas a vender</h4>
+  
+  <div id="items-container">
+    <div class="item-row mb-3 p-3 border rounded">
+      <div class="row">
+        <div class="col-md-5">
+          <label class="form-label">Llanta</label>
+          <select class="form-control llanta-select" name="llanta_id[]" required>
+            <option value="">Selecciona una llanta</option>
+            <% llantasMongo.forEach(llanta => { %>
+              <option value="<%= llanta._id %>" 
+                      data-precio="<%= llanta.precioUnitario %>"
+                      data-medida="<%= llanta.medida %>"
+                      data-marca="<%= llanta.marca %>"
+                      data-stock="<%= llanta.cantidad %>">
+                <%= llanta.marca %> - <%= llanta.medida %> (Cantidad: <%= llanta.cantidad %>)
+              </option>
+            <% }) %>
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Cantidad</label>
+          <input type="number" class="form-control cantidad-input" name="cantidad[]" min="1" required>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Subtotal</label>
+          <input type="text" class="form-control subtotal-display" readonly value="$0">
+        </div>
+        <div class="col-md-1">
+          <label class="form-label">&nbsp;</label>
+          <button type="button" class="btn btn-danger btn-sm remove-item">Limpiar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <button type="button" class="btn btn-secondary mb-3" id="add-item">+ Agregar otra llanta</button>
+
+  <div class="mb-3">
+    <h4>Total: $<span id="total-display">0</span></h4>
+    <input type="hidden" name="total" id="total-input" value="0">
+  </div>
+
+  <button type="submit" class="btn btn-success">Registrar Venta</button>
+  <a href="/" class="btn btn-secondary">Cancelar</a>
+</form>
+
+<script>
+  // Calcular subtotales y total
+  function calcularTotal() {
+    let total = 0;
+    const stockUsado = {}; 
+    
+    document.querySelectorAll('.item-row').forEach(row => {
+      const select = row.querySelector('.llanta-select');
+      const cantidadInput = row.querySelector('.cantidad-input');
+      const subtotalDisplay = row.querySelector('.subtotal-display');
+      
+      if(select.value && cantidadInput.value) {
+        const llantaId = select.value;
+        const precio = parseFloat(select.options[select.selectedIndex].dataset.precio);
+        const cantidad = parseInt(cantidadInput.value);
+        const stock = parseInt(select.options[select.selectedIndex].dataset.stock);
+        
+        // Acumular stock usado de esta llanta
+        if(!stockUsado[llantaId]) {
+          stockUsado[llantaId] = 0;
+        }
+        stockUsado[llantaId] += cantidad;
+     
+        if(stockUsado[llantaId] > stock) {
+          alert('¡ERROR! insuficiente.\n\nLlanta: ' + select.options[select.selectedIndex].text + '\n disponible: ' + stock + '\nCantidad solicitada: ' + stockUsado[llantaId]);
+          cantidadInput.value = '';
+          subtotalDisplay.value = '$0';
+          return;
+        }
+        
+        const subtotal = precio * cantidad;
+        subtotalDisplay.value = '$' + subtotal.toFixed(2);
+        total += subtotal;
+      }
+    });
+    
+    document.getElementById('total-display').textContent = total.toFixed(2);
+    document.getElementById('total-input').value = total;
+  }
+
+  // Agregar nueva fila de llanta
+  document.getElementById('add-item').addEventListener('click', function() {
+    const container = document.getElementById('items-container');
+    const firstRow = container.querySelector('.item-row');
+    const newRow = firstRow.cloneNode(true);
+    
+    newRow.querySelectorAll('input').forEach(input => input.value = '');
+    newRow.querySelectorAll('select').forEach(select => select.value = '');
+    newRow.querySelector('.subtotal-display').value = '$0';
+    
+    container.appendChild(newRow);
+    attachEventListeners(newRow);
+  });
+
+
+// Remover fila o limpiar
+function attachEventListeners(row) {
+    row.querySelector('.llanta-select').addEventListener('change', calcularTotal);
+    row.querySelector('.cantidad-input').addEventListener('input', calcularTotal);
+    row.querySelector('.remove-item').addEventListener('click', function(e) {
+      e.preventDefault();
+      
+      const totalFilas = document.querySelectorAll('.item-row').length;
+      
+      if(totalFilas > 1) {
+        row.remove();
+        calcularTotal();
+      } else {
+        row.querySelector('.llanta-select').value = '';
+        row.querySelector('.cantidad-input').value = '';
+        row.querySelector('.subtotal-display').value = '$0';
+        calcularTotal();
+      }
+    });
+}
+
+  // Attach eventos a la primera fila
+  document.querySelectorAll('.item-row').forEach(attachEventListeners);
+  
+  document.querySelector('form').addEventListener('submit', function(e) {
+    const cliente = document.getElementById('cliente_id').value;
+    const total = parseFloat(document.getElementById('total-input').value);
+    
+    if(!cliente) {
+      e.preventDefault();
+      alert('Debes seleccionar un cliente');
+      return;
+    }
+    
+    if(total === 0) {
+      e.preventDefault();
+      alert('Debes agregar al menos una llanta con cantidad');
+      return;
+    }
+    
+    if(!confirm('¿Confirmar venta por $' + total.toFixed(2) + '?')) {
+      e.preventDefault();
+    }
+  });
+</script>
+
+<%- include("templates/footer") %>

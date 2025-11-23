@@ -1,0 +1,39 @@
+<%- include("templates/header", {titulo:"EDITAR LLANTA 🐺💚"}) %>
+
+<form action="/editarLlanta" method="POST">
+    <input type="hidden" name="id" value="<%= llantaMongo._id %>">
+    
+    <div class="mb-3">
+        <label for="medida" class="form-label">Medida</label>
+        <input type="text" class="form-control" id="medida" name="medida" value="<%= llantaMongo.medida %>" required>
+    </div>
+    
+    <div class="mb-3">
+        <label for="marca" class="form-label">Marca</label>
+        <input type="text" class="form-control" id="marca" name="marca" value="<%= llantaMongo.marca %>" required>
+    </div>
+    
+    <div class="mb-3">
+        <label for="cantidad" class="form-label">Cantidad</label>
+        <input type="number" class="form-control" id="cantidad" name="cantidad" value="<%= llantaMongo.cantidad %>" required>
+    </div>
+    
+    <div class="mb-3">
+        <label for="precioUnitario" class="form-label">Precio Unitario</label>
+        <input type="number" step="0.01" class="form-control" id="precioUnitario" name="precioUnitario" value="<%= llantaMongo.precioUnitario %>" required>
+    </div>
+    
+    <div class="mb-3">
+        <label for="ubicacion" class="form-label">Ubicación</label>
+        <select class="form-select" id="ubicacion" name="ubicacion" required>
+            <option value="">Selecciona una ubicación...</option>
+            <option value="San Juan del Río, QRO." <%= llantaMongo.ubicacion === 'San Juan del Río, QRO.' ? 'selected' : '' %>>QRO</option>
+            <option value="Iztapalapa, CDMX." <%= llantaMongo.ubicacion === 'Iztapalapa, CDMX.' ? 'selected' : '' %>>CDMX Iztapalapa</option>
+        </select>
+    </div>
+    
+    <button type="submit" class="btn btn-warning">Actualizar Llanta</button>
+    <a href="/" class="btn btn-secondary">Cancelar</a>
+</form>
+
+<%- include("templates/footer") %>
